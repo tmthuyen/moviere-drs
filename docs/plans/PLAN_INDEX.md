@@ -66,6 +66,7 @@ Bảng theo dõi danh sách plan trong `docs/plans/`. Dùng để xác định `
 | 45 | V45_backend_failed-events-admin-activities-dashboard-movie-fixes.md | backend | failed-events-admin-activities-dashboard-movie-fixes | Backend: guard/retry failed events, my-activities, dashboard aggregate, sửa movie genre/country; **bổ sung P6** transaction + set lại 3 quan hệ (`genres`/`countries`/`movie_peoples`), **P7** admin user đủ thông tin + status + revoke session, **P8** stats movie cache miss load DB dưới Redis lock | ✅ P1–P8 xong 2026-11-27 (Jest 55 suites/506 test + tsc + eslint pass); QA tay chờ stack thật |
 | 46 | V46_frontend_failed-events-admin-history-dashboard-refresh-movie-fixes.md | frontend | failed-events-admin-history-dashboard-refresh-movie-fixes | Frontend: admin failed events, tabs lịch sử, dashboard aggregate, refresh, fix movie form, dirty-field, admin user, **P8** login 401 auth không gọi refresh token | ✅ P1–P8 xong 2026-11-27 (292 test, tsc + eslint + build pass); QA tay chờ stack thật |
 | 47 | V47_ai_ai-config-redis-ui.md | ai + frontend | ai-config-redis-ui | AI config động qua Redis: YAML default/metadata, Redis override, API admin GET/POST, UI `/admin/ai-config` | 🟢 Code + gate xong 2026-11-28; QA stack thật chờ chạy |
+| 48 | V48_ai_cf-experiment-visualization-report.md | ai | cf-experiment-visualization-report | Trực quan hóa & báo cáo thực nghiệm CF (Top-K NDCG/HR & khảo sát siêu tham số ALS, BPR, NeuMF) | 🟡 Đang chờ người dùng review (In Progress) |
 
 ## Cách xác định index khi tạo plan mới
 
@@ -83,8 +84,8 @@ Bảng theo dõi danh sách plan trong `docs/plans/`. Dùng để xác định `
 
 ## Cách tính next_index
 
-`max(index) = 47` → `next_index = 48`
+`max(index) = 48` → `next_index = 49`
 
 ## next_index
 
-`48`
+`49`

@@ -1,0 +1,3 @@
+epoch,train_bce_loss,learning_rate,num_negatives_per_positive,positive_negative_ratio,epoch_seconds
+1,0.3645592677144213,0.001,4,1:4,11.604629039764404
+2,0.22262140252191243,0.001,4,1:4,11.509735584259033
