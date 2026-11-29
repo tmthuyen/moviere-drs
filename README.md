@@ -93,25 +93,34 @@ npm install
 npm run dev
 ```
 
-- Run docker-compose: root folder
+## Run Docker
+
+- Các file compose và mô tả:
+  - docker/docker-compose.dev.yml: file compose cho môi trường dev (local, infra)
+  - docker/docker-compose.yml: file compose chính (base, service, infra)
+  - docker/compose.dev.yml: file compose cho môi trường dev (dev local, dev infra)
+  - docker/compose.prod.yml: file compose cho môi trường prod (VPS, deploy, infra, service)
+
+- Run docker-compose: root folder (local dev, only infra)
 
 ```bash
 docker compose \
   -p movie-app \
   -f docker/docker-compose.dev.yml \
-  -f docker/docker-compose.observability.yml \
   up -d
 ```
 
 ```bash
-docker compose -p movie-app -f docker/docker-compose.dev.yml -f docker/docker-compose.observability.yml up -d
+docker compose -p movie-app -f docker/docker-compose.dev.yml  up -d
 ```
 
-- Run docker dev:
+- Run docker dev (dev, service, infra):
 
 ```bash
 docker compose --env-file .env -p movie-app-dev -f docker/docker-compose.yml -f docker/compose.dev.yml --profile tools up -d --build
 ```
+
+- Run docker prod (local)
 
 ```bash
 docker compose --env-file .env.production -p movie-app-prod -f docker/docker-compose.yml -f docker/docker-compose.prod.yml --profile tools up -d --build
@@ -129,7 +138,7 @@ docker compose --env-file .env -p movie-app-dev -f docker/docker-compose.yml -f 
 docker compose -p movie-app-dev -f docker/docker-compose.yml -f docker/compose.dev.yml logs -f backend
 ```
 
-- Deploy run docker
+- Deploy run docker (VPS, service image, infra, prod):
 
 ```bash
 docker compose \

@@ -116,7 +116,7 @@ services:
 
   nginx:
     ports:
-      - '8000:80'
+      - '80:80'
 
   nginx-exporter:
     expose:

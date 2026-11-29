@@ -9,7 +9,6 @@ Thiết kế tối giản:
 from __future__ import annotations
 
 import json
-import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,7 +16,11 @@ from typing import TYPE_CHECKING, Any
 
 import yaml
 
-from utils.logger import setup_logger
+from core.custom_exception import CustomException
+from src.utils.logger import setup_logger
+from utils.file_util import FileUtil
+
+# from utils.file_util import FileUtil
 
 if TYPE_CHECKING:
     from infra.redis.redis_service import RedisStore
@@ -123,13 +126,31 @@ class AIConfig:
     def _resolve_yaml_path(yaml_path: str | Path | None) -> Path:
         if yaml_path:
             return Path(yaml_path).expanduser().resolve()
-        env_path = os.getenv("AI_CONFIG_PATH")
-        if env_path:
-            return Path(env_path).expanduser().resolve()
-        # .../ai-service/src/core/ai_config.py -> .../ai-service/config/ai_config.yaml
-        return (
-            Path(__file__).resolve().parents[2] / "config" / "ai_config.yaml"
-        ).resolve()
+
+        here = Path(__file__).resolve()
+        cwd = Path.cwd().resolve()
+
+        candidates = [
+            FileUtil.get_project_root() / "config" / "ai_config.yaml",
+            here.parents[2] / "config" / "ai_config.yaml",
+            cwd / "config" / "ai_config.yaml",
+            *(parent / "config" / "ai_config.yaml" for parent in cwd.parents),
+        ]
+
+        seen: set[Path] = set()
+        for candidate in candidates:
+            if candidate in seen:
+                continue
+            seen.add(candidate)
+            if candidate.exists():
+                return candidate
+
+        raise CustomException(
+            "AI config YAML không tồn tại. Đã thử: "
+            + ", ".join(str(path) for path in seen),
+            status_code=500,
+            error_code="INVALID_PATH",
+        )
 
     def _load_yaml(self, force: bool = False) -> None:
         if not self._yaml_path.exists():
