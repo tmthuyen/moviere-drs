@@ -39,7 +39,13 @@ export function useTmdbGenreOptions(enabled = true) {
 export function useTmdbLanguageOptions(enabled = true) {
   return useQuery({
     queryKey: ['tmdb-options', 'languages'],
-    queryFn: async () => (await movieApi.getTmdbLanguages()).result ?? [],
+    queryFn: async () => {
+      let rs = (await movieApi.getTmdbLanguages()).result ?? [];
+
+      // sort theo englishName
+      rs = rs.sort((a, b) => a.englishName.localeCompare(b.englishName));
+      return rs;
+    },
     enabled,
     staleTime: 1000 * 60 * 5,
   });

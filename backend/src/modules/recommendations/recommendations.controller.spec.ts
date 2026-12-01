@@ -262,6 +262,7 @@ describe('RecommendationsController', () => {
       'access-token',
       undefined,
       12,
+      false,
     );
     expect(res).toEqual({
       success: true,

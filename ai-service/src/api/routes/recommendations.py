@@ -267,7 +267,9 @@ async def hybrid_search(
     logger.info(f"hybrid search user: {current_user.sub}")
 
     svc = await _get_recommend_service(app_request)
-    data = await svc.hybrid_recommendation(user_id=current_user.sub, top_k=request.topK)
+    data = await svc.hybrid_recommendation(
+        user_id=current_user.sub, top_k=request.topK, only_cf=request.onlyCf
+    )
 
     total = len(data)
     if total == 0:

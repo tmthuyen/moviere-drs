@@ -119,12 +119,14 @@ export interface IRecommendationsService {
     userId: string,
     accessToken: string,
     topK?: number,
+    onlyCF?: boolean,
   ): Promise<ResultWithPagination<HybridMovieResponseDto>>;
   forYouByCursor(
     userId: string,
     accessToken: string,
     cursor?: string,
     limit?: number,
+    onlyCF?: boolean,
   ): Promise<ResultWithCursorPagination<HybridMovieResponseDto>>;
 }
 
@@ -476,9 +478,10 @@ export class RecommendationsService implements IRecommendationsService {
     accessToken: string,
     cursor?: string,
     limit?: number,
+    onlyCF?: boolean,
   ): Promise<ResultWithCursorPagination<HybridMovieResponseDto>> {
     this.logger.log(
-      `For-you (cursor): userId=${userId}, limit=${limit}, cursor=${cursor ?? 0}`,
+      `For-you (cursor): userId=${userId}, limit=${limit}, cursor=${cursor ?? 0}, onlyCF=${onlyCF}`,
     );
 
     const clampedLimit = clampCursorLimit(
@@ -491,9 +494,13 @@ export class RecommendationsService implements IRecommendationsService {
       CacheKeys.recommendation.globalVersion(),
     );
     const key = CacheKeys.recommendation.forYou(userId, this.window, version);
+
+    // # nếu onlyCF là true thì chỉ lấy kết quả collaborative filtering, không load từ AI service.
+    // đổi thêm only cf và key để cache riêng cho onlyCF=true và onlyCF=false.
+
     const { items, total } = await this.readWindow(
-      key,
-      () => this.loadForYouFromAi(accessToken),
+      onlyCF ? `${key}:onlyCF` : key,
+      () => this.loadForYouFromAi(accessToken, onlyCF),
       afterRank,
       clampedLimit,
     );
@@ -783,9 +790,10 @@ export class RecommendationsService implements IRecommendationsService {
 
   private async loadForYouFromAi(
     accessToken: string,
+    onlyCF: boolean = false,
   ): Promise<RecommendationItem[]> {
     const raw = await this.callAiService(
-      `/hybrid?topK=${this.window}`,
+      `/hybrid?topK=${this.window}&onlyCf=${onlyCF}`,
       HybridFromAiServiceResponseSchema,
       accessToken,
     );

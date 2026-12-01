@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -39,6 +40,22 @@ export class CursorQueryDto {
   @Min(1)
   @Max(MAX_CURSOR_LIMIT)
   limit?: number = DEFAULT_CURSOR_LIMIT;
+}
+
+/** Hybrid cursor query. */
+export class HybridCursorQueryDto extends CursorQueryDto {
+  @ApiPropertyOptional({
+    description: 'Chỉ lấy kết quả từ collaborative filtering.',
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  @Transform(({ value }) => {
+    if (value === 'true' || value === true) return true;
+    if (value === 'false' || value === false) return false;
+    return value;
+  })
+  onlyCf?: boolean = false;
 }
 
 /**

@@ -83,7 +83,7 @@ function CommentItem({
 
   return (
     <div className={`relative space-y-1`} aria-label={`Bình luận ${comment.id}`}>
-      Level {level} - Comment ID: {comment.id} - Parent ID: {comment.parentId}
+      {/* Level {level} - Comment ID: {comment.id} - Parent ID: {comment.parentId} */}
       {/* {level > 1 && (
         <div
           className={`border-muted-foreground absolute -top-7 -left-7 h-15 w-5 rounded-bl-xl border-b-2 border-l-2`}

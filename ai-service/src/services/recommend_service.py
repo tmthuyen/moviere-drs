@@ -238,7 +238,7 @@ class RecommendService:
         return [_format_item(item) for item in reranked]
 
     async def hybrid_recommendation(
-        self, user_id: str, top_k: int = 10
+        self, user_id: str, top_k: int = 10, only_cf: bool = False
     ) -> list[dict[str, Any]]:
         """Gợi ý lại với CF và các vector hành vi người dùng.
         Vector:
@@ -306,7 +306,7 @@ class RecommendService:
                     for idx in item_indices
                 ]
 
-                # format results: [{"id": item_id, "score": score, "item_idx": item_idx}, ...]
+                # format results: [{"id": item_id, "score": score, "item_idx": item_idx, "rank": rank}, ...]
                 cf_results = [
                     {"id": int(mid), "score": float(score), "item_idx": int(idx)}
                     for mid, score, idx in zip(item_ids, scores, item_indices)
@@ -321,6 +321,35 @@ class RecommendService:
             logger.info(
                 f"[RecommendService] User {user_id} not found in CF mapping (Cold Start)."
             )
+
+        # số gợi ý từ lọc cộng tác
+        logger.info(
+            f"[RecommendService] Found {len(cf_results)} CF recommendations for user {user_id} (user_idx={user_idx})"
+        )
+
+        if only_cf:
+
+            formated_cf_results = [
+                {
+                    **item,
+                    "id": int(item["id"]),
+                    "score": item.get("score", 0.0),
+                    "rank": idx + 1,
+                    "contributions": [
+                        {
+                            "souce": "CF",
+                            "rawScore": item.get("score", 0.0),
+                            "rawRank": idx + 1,
+                        }
+                    ],
+                    "rrf_score": item.get("score", 0.0),
+                    "fused_rank": idx + 1,
+                    "movie_id": int(item["id"]),
+                }
+                for idx, item in enumerate(cf_results)
+            ]
+
+            return formated_cf_results
 
         if self._user_vector_aggregator is not None:
             return await self._user_vector_aggregator.aggregate(

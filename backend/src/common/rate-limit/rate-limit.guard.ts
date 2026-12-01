@@ -6,6 +6,7 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { ConfigService } from '@nestjs/config';
 import { RATE_LIMIT_KEY } from './rate-limit.decorator';
 import { RateLimitOptions } from './rate-limit.interface';
 import { RateLimitService } from './rate-limit.service';
@@ -17,6 +18,7 @@ export class RateLimitGuard implements CanActivate {
   constructor(
     private reflector: Reflector,
     private rateLimitService: RateLimitService,
+    private configService: ConfigService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -35,6 +37,11 @@ export class RateLimitGuard implements CanActivate {
       limit: 50000,
       windowMs: 60000,
     };
+
+    const limit =
+      typeof options.limit === 'function'
+        ? options.limit(this.configService)
+        : options.limit;
 
     const clientIp = request.ip || 'unknown';
     const user = request.user as JwtPayload | undefined;
@@ -61,21 +68,21 @@ export class RateLimitGuard implements CanActivate {
       case 'fixed-window':
         isAllowed = await this.rateLimitService.checkFixedWindow(
           key,
-          options.limit,
+          limit,
           options.windowMs,
         );
         break;
       case 'sliding-window':
         isAllowed = await this.rateLimitService.checkSlidingWindow(
           key,
-          options.limit,
+          limit,
           options.windowMs,
         );
         break;
       case 'token-bucket':
         isAllowed = await this.rateLimitService.checkTokenBucket(
           key,
-          options.limit,
+          limit,
           options.windowMs,
         );
         break;

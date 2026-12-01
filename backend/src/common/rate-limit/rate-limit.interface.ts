@@ -1,3 +1,5 @@
+import type { ConfigService } from '@nestjs/config';
+
 export type RateLimitStrategy =
   'fixed-window' | 'sliding-window' | 'token-bucket';
 export type RateLimitKeyType = 'ip' | 'user' | 'ip-and-user';
@@ -8,9 +10,10 @@ export interface RateLimitOptions {
    */
   strategy: RateLimitStrategy;
   /**
-   * Số lượng request tối đa
+   * Số lượng request tối đa.
+   * Có thể là hàm nhận ConfigService để đọc limit động từ .env.
    */
-  limit: number;
+  limit: number | ((config: ConfigService) => number);
   /**
    * Khoảng thời gian giới hạn (milliseconds)
    */

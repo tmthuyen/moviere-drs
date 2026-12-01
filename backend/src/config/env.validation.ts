@@ -170,6 +170,12 @@ export class EnvironmentVariables {
   @Type(() => Number)
   RECOMMENDATION_WINDOW: number;
 
+  // --- RATE LIMIT
+  @IsOptional()
+  @IsNumber()
+  @Type(() => Number)
+  LOGIN_RL: number;
+
   // --- TMDB API
   @IsOptional()
   @IsString()

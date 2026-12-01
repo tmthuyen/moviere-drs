@@ -76,7 +76,7 @@ class UserVectorAggregatorService:
 
         has_vectors = any(sources.values())
         popular_ids: list[int] = []
-        if not has_cf or not has_vectors:
+        if not has_cf and not has_vectors:
             popular_ids = await self._load_popular(top_k * 2)
 
         snapshot = (

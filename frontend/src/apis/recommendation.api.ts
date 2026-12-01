@@ -63,6 +63,7 @@ export const recommendationApi = {
   forYouCursor: async (params?: {
     cursor?: string;
     limit?: number;
+    onlyCf?: boolean;
   }): Promise<ApiCursorPaginatedResponse<MovieWithHybridScore[]>> => {
     const { data } = await axiosClient.get(`/recommendations/for-you/cursor`, { params });
     return data;

@@ -416,7 +416,7 @@ class TestHybridSearchEndpoint:
         )
 
         service.hybrid_recommendation.assert_awaited_once_with(
-            user_id="user-1", top_k=5
+            user_id="user-1", top_k=5, only_cf=False
         )
 
     def test_topk_sets_pagination_limit(self, client_factory, current_user, service):
@@ -456,7 +456,7 @@ class TestHybridSearchEndpoint:
 
         assert response.status_code == 200
         service.hybrid_recommendation.assert_awaited_once_with(
-            user_id="user-1", top_k=100
+            user_id="user-1", top_k=100, only_cf=False
         )
 
     def test_requires_authentication(self, client_factory):
@@ -480,7 +480,7 @@ class TestHybridSearchEndpoint:
 
         assert response.status_code == 200
         service.hybrid_recommendation.assert_awaited_once_with(
-            user_id="user-1", top_k=1000
+            user_id="user-1", top_k=1000, only_cf=False
         )
 
     def test_service_error_returns_500(self, client_factory, current_user, service):

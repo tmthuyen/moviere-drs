@@ -1,0 +1,15 @@
+- Người dùng và đăng ký/đăng nhập
+
+- Thêm, sửa movie
+
+- User mới
+
+- 2 user có sở thích khác nhau lúc đầu
+
+- Cập nhật sở thích genre
+
+- Tương tác phim và cập nhật hồ sơ vector
+
+- Gợi ý lai kết hợp CF + CBF
+
+- Kiểm thử load test hệ thống
