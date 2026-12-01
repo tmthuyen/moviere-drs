@@ -106,6 +106,9 @@ class LexicalSemanticRerankRequest(BaseModel):
 
 class HybridRequest(BaseModel):
     topK: int = Field(default=100, ge=1, le=1000, description="Số lượng kết quả trả về")
+    onlyCf: bool = Field(
+        default=False, description="Chỉ sử dụng Collaborative Filtering hay không"
+    )
 
 
 class AIConfigUpdateRequest(BaseModel):

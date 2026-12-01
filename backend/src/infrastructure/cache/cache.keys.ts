@@ -4,12 +4,12 @@ const PREFIX = 'cache';
 
 /** TTL cache (giây). */
 export const CacheTtl = {
-  movieDetail: 43200,
+  movieDetail: 600, // 10 phút
   movieList: 600,
   movieKeyword: 600,
   lookup: 3600,
   interactionStats: 604800,
-  recommendation: 1800,
+  recommendation: 60, // 2 phút
   statsDetail: 604800,
   statsHot: 2592000,
   tmdbOptions: 86400,

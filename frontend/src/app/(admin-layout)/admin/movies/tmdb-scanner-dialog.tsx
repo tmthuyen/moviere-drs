@@ -186,7 +186,7 @@ export function TmdbScannerDialog() {
     () =>
       (languagesQuery.data ?? []).map((language) => ({
         value: language.code,
-        label: language.name || language.englishName,
+        label: language.englishName || language.name,
       })),
     [languagesQuery.data],
   );
@@ -476,7 +476,7 @@ export function TmdbScannerDialog() {
                   <FieldError errors={[errors.limit]} />
                 </Field>
 
-                <Field data-invalid={Boolean(errors.releaseDateFrom)}>
+                {/* <Field data-invalid={Boolean(errors.releaseDateFrom)}>
                   <FieldLabel htmlFor={fieldId('releaseDateFrom')}>Từ ngày</FieldLabel>
                   <Input
                     id={fieldId('releaseDateFrom')}
@@ -498,7 +498,7 @@ export function TmdbScannerDialog() {
                     {...register('releaseDateTo')}
                   />
                   <FieldError errors={[errors.releaseDateTo]} />
-                </Field>
+                </Field> */}
 
                 <Field data-invalid={Boolean(errors.releaseYearFrom)}>
                   <FieldLabel htmlFor={fieldId('releaseYearFrom')}>Từ năm</FieldLabel>

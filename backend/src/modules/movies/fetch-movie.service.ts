@@ -323,8 +323,8 @@ export class FetchMovieService implements IFetchMovieService {
       video: candidate.video,
       isAiTranslated: false,
       tmdbRating: candidate.tmdbRating || undefined,
-      voteAverage: candidate.voteAverage || undefined,
-      voteCount: candidate.voteCount,
+      voteAverage: 0,
+      voteCount: 0,
       genres,
       countries,
     });

@@ -809,12 +809,14 @@ export class MoviesService {
     // theo từng batch và sleep 5s
     // batch size 500
     const batchSize = 500;
-    let offset = 0;
+    let page = 1;
+    let totalProcessed = 0;
+    const offset = 0;
     let hasMore = true;
 
     while (hasMore) {
       const movies = await this.repo.findAll({
-        page: offset,
+        page: page,
         limit: batchSize,
       });
 
@@ -837,16 +839,18 @@ export class MoviesService {
         }
       }
 
-      offset += batchSize;
-      this.logger.log(`Published ${offset} movies to queue...`);
+      totalProcessed += movies.data.length;
+      page++;
+      this.logger.log(`Published ${totalProcessed} movies to queue...`);
       this.logger.log(`Sleeping for 5 seconds...`);
 
-      await new Promise(resolve => setTimeout(resolve, 5000)); // Sleep 5s
-
-      if (maxRows && offset >= maxRows) {
+      if (maxRows && totalProcessed >= maxRows) {
         this.logger.log(`Reached maxRows limit of ${maxRows}. Stopping.`);
         break;
       }
+
+      this.logger.log(`Sleeping for 5 seconds...`);
+      await new Promise(resolve => setTimeout(resolve, 5000));
     }
   }
 }

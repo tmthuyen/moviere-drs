@@ -9,10 +9,16 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { IRecommendationsService } from './recommendations.service';
 import {
   CursorQueryDto,
+  HybridCursorQueryDto,
   SearchCursorQueryDto,
 } from '@/common/dtos/cursor-query.dto';
 import { JwtPayload } from '@/common/interfaces/jwt-payload.interface';
@@ -295,11 +301,12 @@ export class RecommendationsController {
   }
 
   // /api/recommendations/for-you?topK=20
-  @UseGuards(JwtAuthGuard)
   @Get('/for-you')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Gợi ý phim cá nhân hoá (topK)' })
   @ApiQuery({ name: 'topK', required: false, type: Number, example: 20 })
-  async forYou(@Req() req: Request, @Query('topK') topK?: number) {
+  async forYou(@Req() req: Request, @Query('topK') topK: number = 100) {
     const { sub } = req.user as JwtPayload;
 
     const accessToken = req.headers['authorization']?.split(' ')[1];
@@ -328,8 +335,9 @@ export class RecommendationsController {
   }
 
   // /api/recommendations/for-you/cursor?limit=12&cursor=12
-  @UseGuards(JwtAuthGuard)
   @Get('/for-you/cursor')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Load-more gợi ý cá nhân hoá bằng cursor',
     description:
@@ -337,11 +345,15 @@ export class RecommendationsController {
   })
   @ApiQuery({ name: 'cursor', required: false, type: Number, example: 12 })
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 12 })
-  async forYouByCursor(@Req() req: Request, @Query() query: CursorQueryDto) {
+  @ApiQuery({ name: 'onlyCf', required: false, type: Boolean, example: false })
+  async forYouByCursor(
+    @Req() req: Request,
+    @Query() query: HybridCursorQueryDto,
+  ) {
     const { sub } = req.user as JwtPayload;
 
     const accessToken = req.headers['authorization']?.split(' ')[1];
-    if (!accessToken) {
+    if (!sub || !accessToken) {
       throw new AppException(
         HttpStatus.UNAUTHORIZED,
         'Access token is missing in the request headers.',
@@ -350,11 +362,14 @@ export class RecommendationsController {
       );
     }
 
+    const onlyCF = query.onlyCf ?? false;
+
     const res = await this.recommendationsService.forYouByCursor(
       sub,
       accessToken,
       query.cursor,
       query.limit,
+      onlyCF,
     );
 
     return {

@@ -1,5 +1,6 @@
 import { ExecutionContext, HttpException, HttpStatus } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import type { ConfigService } from '@nestjs/config';
 
 import { RateLimitGuard } from './rate-limit.guard';
 import { RateLimitService } from './rate-limit.service';
@@ -14,6 +15,7 @@ describe('RateLimitGuard', () => {
     checkSlidingWindow: jest.Mock;
     checkTokenBucket: jest.Mock;
   };
+  let configService: { get: jest.Mock };
 
   const handler = function handler() {};
   const controllerClass = class TestController {};
@@ -47,10 +49,12 @@ describe('RateLimitGuard', () => {
       checkSlidingWindow: jest.fn().mockResolvedValue(true),
       checkTokenBucket: jest.fn().mockResolvedValue(true),
     };
+    configService = { get: jest.fn().mockReturnValue(undefined) };
 
     guard = new RateLimitGuard(
       reflector as unknown as Reflector,
       rateLimitService as unknown as RateLimitService,
+      configService as unknown as ConfigService,
     );
   });
 
@@ -148,6 +152,61 @@ describe('RateLimitGuard', () => {
         'rl:fixed-window:ip:10.0.0.4:usr:user-9:route:/api/movies/1',
         10,
         30000,
+      );
+    });
+  });
+
+  describe('limit động qua ConfigService', () => {
+    const dynamicLimit = {
+      strategy: 'sliding-window' as const,
+      type: 'ip' as const,
+      limit: (config: ConfigService) => {
+        const value = Number(config.get('LOGIN_RL'));
+        return Number.isFinite(value) && value > 0 ? Math.floor(value) : 10;
+      },
+      windowMs: 60000,
+    };
+
+    it('đọc LOGIN_RL và dùng giá trị env', async () => {
+      decorate(dynamicLimit);
+      configService.get.mockReturnValue('25');
+      const context = makeContext({ ip: '10.0.0.11', path: '/api/auth/login' });
+
+      await expect(guard.canActivate(context)).resolves.toBe(true);
+
+      expect(configService.get).toHaveBeenCalledWith('LOGIN_RL');
+      expect(rateLimitService.checkSlidingWindow).toHaveBeenCalledWith(
+        'rl:sliding-window:ip:10.0.0.11:route:/api/auth/login',
+        25,
+        60000,
+      );
+    });
+
+    it('LOGIN_RL không có → fallback 10', async () => {
+      decorate(dynamicLimit);
+      configService.get.mockReturnValue(undefined);
+      const context = makeContext({ ip: '10.0.0.12', path: '/api/auth/login' });
+
+      await guard.canActivate(context);
+
+      expect(rateLimitService.checkSlidingWindow).toHaveBeenCalledWith(
+        'rl:sliding-window:ip:10.0.0.12:route:/api/auth/login',
+        10,
+        60000,
+      );
+    });
+
+    it('LOGIN_RL không hợp lệ → fallback 10', async () => {
+      decorate(dynamicLimit);
+      configService.get.mockReturnValue('abc');
+      const context = makeContext({ ip: '10.0.0.13', path: '/api/auth/login' });
+
+      await guard.canActivate(context);
+
+      expect(rateLimitService.checkSlidingWindow).toHaveBeenCalledWith(
+        'rl:sliding-window:ip:10.0.0.13:route:/api/auth/login',
+        10,
+        60000,
       );
     });
   });

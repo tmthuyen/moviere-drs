@@ -71,7 +71,7 @@ export const HotMovieSchema = z.object({
 
 export const RecommendationItemSchema = z.strictObject({
   id: z.number().int().positive(),
-  score: z.number().min(0).max(1),
+  score: z.number().min(-10).max(10),
   rank: z.number().int().positive(),
 });
 

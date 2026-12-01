@@ -134,23 +134,25 @@ export function useForYou(
 }
 
 /** Query key của truy vấn gợi ý cá nhân hoá phân trang theo cursor. */
-export const forYouInfiniteQueryKey = (limit?: number) =>
-  ['recommendations', 'for-you', 'infinite', limit] as const;
+export const forYouInfiniteQueryKey = (limit?: number, onlyCf?: boolean) =>
+  ['recommendations', 'for-you', 'infinite', limit, onlyCf] as const;
 
 /** Truy vấn gợi ý cá nhân hoá phân trang theo cursor; chỉ bật khi đã đăng nhập. */
 export function useForYouInfinite(
   limit: number = 12,
+  onlyCf: boolean = false,
   staleTime: number = 1000 * 60 * 5,
   gcTime: number = 1000 * 60 * 10,
 ) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   return useInfiniteQuery({
-    queryKey: forYouInfiniteQueryKey(limit),
+    queryKey: forYouInfiniteQueryKey(limit, onlyCf),
     queryFn: ({ pageParam }) =>
       recommendationApi.forYouCursor({
         cursor: pageParam as string | undefined,
         limit,
+        onlyCf,
       }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) =>

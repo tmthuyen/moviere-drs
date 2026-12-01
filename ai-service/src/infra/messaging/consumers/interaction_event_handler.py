@@ -22,6 +22,7 @@ from infra.messaging.event_schemas import (
 from services.movie_vector_service import MovieVectorService
 from services.user_vector_service import UserVectorService
 from utils.logger import setup_logger
+from utils.score_util import ScoreUtil
 
 logger = setup_logger(name="FastAPI-Recommendation")
 
@@ -152,7 +153,9 @@ class InteractionEventHandler:
 
         # Chỉ cập nhật long-term/short-term; không còn ghi profile vector.
         await self._update_named_vectors(
-            user_id=user_id, movie_id=movie_id, score=score
+            user_id=user_id,
+            movie_id=movie_id,
+            score=ScoreUtil.normalize_score(type=action, score=score),
         )
         logger.info(
             f"[InteractionEventHandler] Xử lý xong sự kiện interaction.created: User {user_id} -> Movie {movie_id} (Action: {action}, Score: {score})"
@@ -160,21 +163,7 @@ class InteractionEventHandler:
 
     def _get_action_score(self, action: str, rating: float | None = None) -> float:
         """Tính score dựa trên action và rating (nếu có)."""
-        if action == InteractionAction.RATING and rating is not None:
-            return float(rating)
-
-        scores = {
-            InteractionAction.CLICK: 1.0,
-            InteractionAction.LIKE: 5.0,
-            InteractionAction.COMMENT: 2.0,
-            InteractionAction.RATING: 0.0,
-        }
-        return scores.get(action.lower(), 1.0)
-
-    @staticmethod
-    def _normalize_score(score: float) -> float:
-        """Chuẩn hoá score band 5 về khoảng [-1, 1] cho EMA."""
-        return max(-1.0, min(1.0, float(score) / 5.0))
+        return ScoreUtil.calculate_score(type=action, score=rating)
 
     async def _update_named_vectors(
         self, user_id: str, movie_id: int, score: float
@@ -182,7 +171,7 @@ class InteractionEventHandler:
         """Cập nhật vector dài hạn và ngắn hạn từ một tương tác."""
         movie_data = await self.movie_vector_service.find_movie_vector(movie_id)
         movie_vec = np.array(movie_data["vector"], dtype=float)
-        normalized = self._normalize_score(score)
+        normalized = score
 
         collections = []
         if normalized > 0:

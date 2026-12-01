@@ -52,7 +52,10 @@ export class AuthController {
   @RateLimit({
     strategy: 'sliding-window',
     type: 'ip',
-    limit: 5,
+    limit: config => {
+      const value = Number(config.get('LOGIN_RL'));
+      return Number.isFinite(value) && value > 0 ? Math.floor(value) : 10;
+    },
     windowMs: 60000,
     errorMessage: 'Quá nhiều yêu cầu đăng nhập, vui lòng thử lại sau 1 phút',
   })
@@ -102,7 +105,7 @@ export class AuthController {
   @RateLimit({
     strategy: 'sliding-window',
     type: 'ip',
-    limit: 5,
+    limit: 50,
     windowMs: 60000,
     errorMessage: 'Quá nhiều yêu cầu đăng ký, vui lòng thử lại sau 1 phút',
   })
@@ -123,7 +126,7 @@ export class AuthController {
   @RateLimit({
     strategy: 'token-bucket',
     type: 'ip',
-    limit: 10,
+    limit: 50,
     windowMs: 60000,
   })
   @Post('refresh')
