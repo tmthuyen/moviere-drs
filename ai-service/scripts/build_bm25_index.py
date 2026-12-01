@@ -52,17 +52,19 @@ ORDER BY m.id
 """
 
 
+import os
+
 def connect():
     env = dotenv_values(_AI_ROOT / ".env")
-    url = env.get("DATABASE_URL")
+    url = os.getenv("DATABASE_URL") or env.get("DATABASE_URL")
     if url:
         return psycopg2.connect(url)
     return psycopg2.connect(
-        host=env["DB_HOST"],
-        port=env["DB_PORT"],
-        user=env["DB_USERNAME"],
-        password=env["DB_PASSWORD"],
-        dbname=env["DB_NAME"],
+        host=os.getenv("DB_HOST") or env["DB_HOST"],
+        port=os.getenv("DB_PORT") or env["DB_PORT"],
+        user=os.getenv("DB_USERNAME") or env["DB_USERNAME"],
+        password=os.getenv("DB_PASSWORD") or env["DB_PASSWORD"],
+        dbname=os.getenv("DB_NAME") or env["DB_NAME"],
     )
 
 

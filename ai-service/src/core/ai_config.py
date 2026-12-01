@@ -126,7 +126,6 @@ class AIConfig:
     def _resolve_yaml_path(yaml_path: str | Path | None) -> Path:
         if yaml_path:
             return Path(yaml_path).expanduser().resolve()
-
         here = Path(__file__).resolve()
         cwd = Path.cwd().resolve()
 
