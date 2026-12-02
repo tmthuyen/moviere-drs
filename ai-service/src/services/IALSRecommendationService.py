@@ -144,6 +144,7 @@ class ALSModelService:
             model (ALS_Implicit): The ALS model instance.
         """
         if not isinstance(model, ALS_Implicit):
+            logger.error("Invalid model type. Expected ALS_Implicit instance.")
             raise CustomException(
                 "Invalid model type. Expected ALS_Implicit instance.",
                 status_code=500,
@@ -160,6 +161,7 @@ class ALSModelService:
             ALS_Implicit: The current ALS model instance.
         """
         if self.model is None:
+            logger.error("ALS model is not set.")
             raise CustomException(
                 "ALS model is not set. Please set the model before using it.",
                 status_code=500,

@@ -106,6 +106,8 @@ class Settings(BaseSettings):
     s3_bucket_name: str = "movie-recommendation"
     s3_public_url: str = ""
 
+    cf_model_storage_key: str = "models/als_model.npz"
+
     model_config = SettingsConfigDict(
         env_file=(".env", ".env.development", ".env.production"),
         env_file_encoding="utf-8",

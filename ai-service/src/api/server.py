@@ -29,6 +29,7 @@ from infra.messaging.user_queue import UserQueue
 from infra.monitoring.prometheus import configure_monitoring, update_metrics
 from infra.redis.genre_repository import RedisGenreRepository
 from infra.redis.redis_service import RedisStore
+from infra.storage.storage_service import storage_service
 from infra.tracing.telemetry import configure_tracing
 from services.bm25_index_service import Bm25IndexService
 from services.embedding_service import embedding_service
@@ -150,6 +151,11 @@ async def lifespan(application: FastAPI):
     )
 
     # CF model: ALS
+    # download
+    model_key = settings.cf_model_storage_key  # models/als_model.npz
+    storage_service.download_file(
+        object_name=model_key, file_path=f"data/training/models/als_model.npz"
+    )
     als_model_service = ALSModelService()
     als_model_path = Path("data/training/models/als_model.npz")
     if als_model_path.is_file():
@@ -158,10 +164,18 @@ async def lifespan(application: FastAPI):
             als_model_service.set_model(als_model)
             logger.info("Da nap CF model ALS tu %s", als_model_path)
         except Exception as exc:
-            logger.warning("Khong the nap ALS model (%s): %s", als_model_path, exc)
+            logger.error("Khong the nap ALS model (%s): %s", als_model_path, exc)
+            raise CustomException(
+                f"ALS model file not found at {als_model_path}. Please ensure the model is available.",
+                status_code=500,
+                error_code="ALS_MODEL_NOT_FOUND",
+            )
     else:
-        logger.warning(
-            "Chua co file model ALS tai %s (se dung fallback)", als_model_path
+        logger.error("ALS model file not found at %s", als_model_path)
+        raise CustomException(
+            f"ALS model file not found at {als_model_path}. Please ensure the model is available.",
+            status_code=500,
+            error_code="ALS_MODEL_NOT_FOUND",
         )
 
     # recommend service
