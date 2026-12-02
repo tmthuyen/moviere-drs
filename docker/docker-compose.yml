@@ -130,7 +130,7 @@ services:
       DB_PORT: 5432
       DB_USERNAME: ${POSTGRES_USER:-postgres}
       DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
-      DB_DATABASE: ${POSTGRES_DB:-movie-db}
+      DB_DATABASE: ${POSTGRES_DB:-movie_db}
 
       # Redis
       REDIS_HOST: redis
@@ -147,7 +147,7 @@ services:
       QDRANT_URL: http://qdrant:6333
 
       # AI service
-      AI_SERVICE_URL: http://ai-service:8082
+      AI_SERVICE_URL: http://ai-service:8082/api/recommendations
 
       # OpenTelemetry
       OTEL_SERVICE_NAME: movie-backend

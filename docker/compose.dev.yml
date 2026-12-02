@@ -55,7 +55,7 @@ services:
       CHOKIDAR_USEPOLLING: 'true'
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      AI_SERVICE_URL: http://ai-service:8082
+      AI_SERVICE_URL: http://ai-service:8082/api/recommendations
       RABBITMQ_URL: amqp://admin:admin@rabbitmq:5672
 
     ports:

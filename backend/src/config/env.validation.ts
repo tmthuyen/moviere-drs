@@ -176,6 +176,11 @@ export class EnvironmentVariables {
   @Type(() => Number)
   LOGIN_RL: number;
 
+  // --- CRON
+  @IsOptional()
+  @IsString()
+  CRON_TIME_TRAINING_UPLOAD: string;
+
   // --- TMDB API
   @IsOptional()
   @IsString()

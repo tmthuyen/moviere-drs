@@ -28,11 +28,11 @@ def get_correlation_id(request: Request) -> tuple[str, str, str]:
     if trace_id is None:
         logger.warning("Missing traceparent")
 
-    if req_id is None:
-        logger.warning("Missing request id")
+    # if req_id is None:
+    #     logger.warning("Missing request id")
 
-    if kong_id is None:
-        logger.warning("Missing kong id")
+    # if kong_id is None:
+    #     logger.warning("Missing kong id")
 
     return trace_id, req_id, kong_id
 
@@ -42,9 +42,9 @@ def setup_middleware(app: FastAPI) -> None:
     async def logging_id_and_response_time(request: Request, call_next):
         # req id
         trace_id, req_id, kong_id = get_correlation_id(request)
-        logger.info(
-            f"[trace_id={trace_id}] - [request_id={req_id}] - [kong_id={kong_id}]"
-        )
+        # logger.info(
+        #     f"[trace_id={trace_id}] - [request_id={req_id}] - [kong_id={kong_id}]"
+        # )
 
         start_time = time.perf_counter()
         response = await call_next(request)
@@ -86,8 +86,6 @@ def setup_middleware(app: FastAPI) -> None:
 
         token = parts[1]
 
-        logger.info("[Token] received")
-
         try:
             payload = jwt.decode(
                 token=token,
@@ -112,6 +110,9 @@ def setup_middleware(app: FastAPI) -> None:
                 scopes=payload.get("scopes", []),
                 jti=payload.get("jti"),
             )
+
+            # Request headers: user_id, email
+            logger.info(f"[Token] Authenticated user: {user.sub}, email: {user.email}")
 
             # Lưu user vào request context
             request.state.user = user

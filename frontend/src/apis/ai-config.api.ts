@@ -52,18 +52,35 @@ export interface AIConfigUpdateResult {
 //   },
 // };
 
+// AI URL khi có gateway: `/api/ai/recommendations/admin/ai-config`.
+// không có gateway: `http://localhost:8082/api/recommendations/admin/ai-config`.
+const AI_PREFIX = process.env.AI_PREFIX;
+
 export const aiConfigApi = {
   getAll: async (): Promise<ApiResponse<AIConfigResult>> => {
-    const { data } = await aiAxiosClient.get('/recommendations/admin/ai-config');
-    return data;
+    let res;
+    if (!AI_PREFIX) {
+      res = await aiAxiosClient.get(`/recommendations/admin/ai-config`);
+    } else {
+      res = await axiosClient.get(`${AI_PREFIX}/recommendations/admin/ai-config`);
+    }
+
+    return res.data;
   },
 
   update: async (
     changes: Record<string, AIConfigValue>,
   ): Promise<ApiResponse<AIConfigUpdateResult>> => {
-    const { data } = await aiAxiosClient.post('/recommendations/admin/ai-config', {
-      changes,
-    });
-    return data;
+    let res;
+    if (!AI_PREFIX) {
+      res = await aiAxiosClient.post(`/recommendations/admin/ai-config`, {
+        changes,
+      });
+    } else {
+      res = await axiosClient.post(`${AI_PREFIX}/recommendations/admin/ai-config`, {
+        changes,
+      });
+    }
+    return res.data;
   },
 };

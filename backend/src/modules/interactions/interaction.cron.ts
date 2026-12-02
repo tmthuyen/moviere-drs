@@ -1,5 +1,7 @@
-import { Injectable, Logger, Inject } from '@nestjs/common';
-import { Cron } from '@nestjs/schedule';
+import { Injectable, Logger, Inject, OnModuleInit } from '@nestjs/common';
+import { SchedulerRegistry } from '@nestjs/schedule';
+import { CronJob } from 'cron';
+import { ConfigService } from '@nestjs/config';
 import { IInteractionRepository } from './interactions.repository';
 import { ISeedRatingRepository } from '../ratings/seed-ratings.repository';
 import { InteractionProducer } from '@/infrastructure/messaging/producers/interaction.producer';
@@ -17,11 +19,16 @@ import {
 import { Interaction } from '@/modules/interactions/entities/interaction.entity';
 import { idUtil } from '@/common/utils/id.util';
 
-/** 60 phút */
-export const CRON_TIME_TRAINING_UPLOAD = '0 */60 * * * *';
+/**
+ * Lịch mặc định nếu không truyền `CRON_TIME_TRAINING_UPLOAD` trong env.
+ * Mỗi 6 giờ (0h, 6h, 12h, 18h).
+ */
+export const CRON_TIME_TRAINING_UPLOAD = '0 0 */6 * * *';
+
+const CRON_JOB_NAME = 'interaction-training-upload';
 
 @Injectable()
-export class InteractionCronService {
+export class InteractionCronService implements OnModuleInit {
   private readonly logger = new Logger(InteractionCronService.name);
   private readonly checkpointKey = 'interaction:training:checkpoint';
 
@@ -36,10 +43,37 @@ export class InteractionCronService {
     @Inject(REDIS_SERVICE) private readonly redis: IRedisService,
     @Inject(STORAGE_SERVICE)
     private readonly storageService: IStorageService,
+    private readonly schedulerRegistry: SchedulerRegistry,
+    private readonly config: ConfigService,
   ) {}
 
-  // 0h sáng hàng ngày
-  @Cron(CRON_TIME_TRAINING_UPLOAD)
+  /**
+   * Đăng ký cron động theo env `CRON_TIME_TRAINING_UPLOAD`.
+   * Không dùng decorator `@Cron` vì giá trị phải đọc tại runtime từ ConfigService.
+   */
+  onModuleInit(): void {
+    const cronTime =
+      this.config.get<string>('CRON_TIME_TRAINING_UPLOAD')?.trim() ||
+      CRON_TIME_TRAINING_UPLOAD;
+
+    const job = new CronJob(cronTime, async () => {
+      try {
+        await this.handleBatchTrainingUpload();
+      } catch (error) {
+        this.logger.error('Failed to run interaction batch cron job', error);
+      }
+    });
+
+    if (this.schedulerRegistry.doesExist('cron', CRON_JOB_NAME)) {
+      this.schedulerRegistry.deleteCronJob(CRON_JOB_NAME);
+    }
+
+    this.schedulerRegistry.addCronJob(CRON_JOB_NAME, job);
+    job.start();
+
+    this.logger.log(`Đăng ký cron "${CRON_JOB_NAME}" với lịch: ${cronTime}`);
+  }
+
   /**
    * Cron job để chạy định kỳ và gửi dữ liệu tương tác để train ALS model cho AI service
    * @description Luồng xử lý:
@@ -76,6 +110,11 @@ export class InteractionCronService {
           );
         }
       }
+
+      // log checkpoint
+      this.logger.log(
+        `Using checkpoint for fetching interactions: lastCreatedAt=${lastCreatedAt}, lastId=${lastId}`,
+      );
 
       try {
         // // 1. Process Seed Data First

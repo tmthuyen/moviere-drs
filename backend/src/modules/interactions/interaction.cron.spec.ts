@@ -1,5 +1,12 @@
 jest.mock('@nestjs/schedule', () => ({
-  Cron: () => () => undefined,
+  SchedulerRegistry: class SchedulerRegistry {},
+}));
+
+jest.mock('cron', () => ({
+  CronJob: jest.fn().mockImplementation((cronTime: string) => ({
+    cronTime,
+    start: jest.fn(),
+  })),
 }));
 
 jest.mock('uuid', () => ({
@@ -14,6 +21,8 @@ import { IRedisLockService } from '@/infrastructure/redis/redis-lock.service';
 import type { IRedisService } from '@/infrastructure/redis/redis.service';
 import { IStorageService } from '@/infrastructure/storage/storage.service';
 import { InteractionType } from './entities/interaction.entity';
+import type { SchedulerRegistry } from '@nestjs/schedule';
+import type { ConfigService } from '@nestjs/config';
 
 describe('InteractionCronService', () => {
   let service: InteractionCronService;
@@ -23,6 +32,12 @@ describe('InteractionCronService', () => {
   let lockService: { runWithLock: jest.Mock };
   let redis: { hgetall: jest.Mock; hset: jest.Mock };
   let storage: { uploadBuffer: jest.Mock };
+  let schedulerRegistry: {
+    addCronJob: jest.Mock;
+    doesExist: jest.Mock;
+    deleteCronJob: jest.Mock;
+  };
+  let config: { get: jest.Mock };
   let loggerError: jest.SpyInstance;
 
   const interaction = {
@@ -56,6 +71,12 @@ describe('InteractionCronService', () => {
         .fn()
         .mockResolvedValue('https://cdn.example.com/batch.jsonl'),
     };
+    schedulerRegistry = {
+      addCronJob: jest.fn(),
+      doesExist: jest.fn().mockReturnValue(false),
+      deleteCronJob: jest.fn(),
+    };
+    config = { get: jest.fn().mockReturnValue(undefined) };
 
     service = new InteractionCronService(
       repo as unknown as IInteractionRepository,
@@ -64,6 +85,8 @@ describe('InteractionCronService', () => {
       lockService as unknown as IRedisLockService,
       redis as unknown as IRedisService,
       storage as unknown as IStorageService,
+      schedulerRegistry as unknown as SchedulerRegistry,
+      config as unknown as ConfigService,
     );
 
     jest.spyOn(service['logger'], 'log').mockImplementation(() => undefined);
@@ -156,5 +179,28 @@ describe('InteractionCronService', () => {
       dbError,
     );
     expect(producer.publishTrainingRequest).not.toHaveBeenCalled();
+  });
+
+  it('onModuleInit đăng ký cron theo env CRON_TIME_TRAINING_UPLOAD', () => {
+    config.get.mockReturnValue('0 0 */6 * * *');
+
+    service.onModuleInit();
+
+    expect(config.get).toHaveBeenCalledWith('CRON_TIME_TRAINING_UPLOAD');
+    expect(schedulerRegistry.addCronJob).toHaveBeenCalledWith(
+      'interaction-training-upload',
+      expect.objectContaining({ cronTime: '0 0 */6 * * *' }),
+    );
+  });
+
+  it('onModuleInit dùng lịch mặc định khi không có env', () => {
+    config.get.mockReturnValue(undefined);
+
+    service.onModuleInit();
+
+    expect(schedulerRegistry.addCronJob).toHaveBeenCalledWith(
+      'interaction-training-upload',
+      expect.objectContaining({ cronTime: '0 0 */6 * * *' }),
+    );
   });
 });
