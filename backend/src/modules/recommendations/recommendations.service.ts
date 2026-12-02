@@ -699,6 +699,7 @@ export class RecommendationsService implements IRecommendationsService {
     accessToken?: string,
   ): Promise<T> {
     let res: Response;
+    this.logger.log(`Gọi AI service: ${AI_SERVICE_URL}${path}`);
     try {
       res = await fetch(`${AI_SERVICE_URL}${path}`, {
         headers: {

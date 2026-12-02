@@ -6,6 +6,17 @@ services:
     image: postgres:15-alpine
     restart: unless-stopped
 
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
@@ -35,6 +46,17 @@ services:
     image: ${QDRANT_IMAGE:-qdrant/qdrant:latest}
     restart: unless-stopped
 
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
     volumes:
       - qdrant_data:/qdrant/storage
 
@@ -47,6 +69,17 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+
+    deploy:
+      resources:
+        limits:
+          memory: 192M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
 
     command:
       - redis-server
@@ -72,6 +105,17 @@ services:
     image: redis/redisinsight:latest
     restart: unless-stopped
 
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
     profiles:
       - tools
 
@@ -91,6 +135,17 @@ services:
   rabbitmq:
     image: rabbitmq:3-management-alpine
     restart: unless-stopped
+
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
 
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-admin}
@@ -166,6 +221,11 @@ services:
     expose:
       - '8081'
 
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
     logging:
       driver: json-file
       options:
@@ -222,6 +282,11 @@ services:
     expose:
       - '8082'
 
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
     volumes:
       - ../ai-service/config/ai_config.yaml:/app/config/ai_config.yaml:ro
 
@@ -262,6 +327,17 @@ services:
     image: nginx:1.27-alpine
     restart: unless-stopped
 
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
     volumes:
       - ../gateway/nginx.conf:/etc/nginx/nginx.conf:ro
       - ../gateway/conf.d:/etc/nginx/conf.d:ro
@@ -280,6 +356,17 @@ services:
   nginx-exporter:
     image: nginx/nginx-prometheus-exporter:1.5.0
     restart: unless-stopped
+
+    deploy:
+      resources:
+        limits:
+          memory: 32M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
 
     command:
       - --nginx.scrape-uri=http://nginx:8080/nginx_status
@@ -300,6 +387,20 @@ services:
     image: grafana/loki:3.5.0
     restart: unless-stopped
 
+    deploy:
+      resources:
+        limits:
+          memory: 320M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+    environment:
+      GOMEMLIMIT: '280MiB'
+
     command:
       - -config.file=/etc/loki/loki-config.yml
 
@@ -317,12 +418,27 @@ services:
     image: grafana/promtail:3.5.0
     restart: unless-stopped
 
+    deploy:
+      resources:
+        limits:
+          memory: 96M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+    environment:
+      GOMEMLIMIT: '80MiB'
+
     command:
       - -config.file=/etc/promtail/promtail-config.yml
 
     volumes:
       - ./promtail/promtail-config.yml:/etc/promtail/promtail-config.yml:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - promtail_positions:/tmp/promtail
 
     depends_on:
       - loki
@@ -337,6 +453,20 @@ services:
     image: prom/prometheus:v3.8.0
     restart: unless-stopped
 
+    deploy:
+      resources:
+        limits:
+          memory: 320M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+    environment:
+      GOMEMLIMIT: '280MiB'
+
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
@@ -345,6 +475,7 @@ services:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=15d
+      - --storage.tsdb.size-retention=2GB
 
     depends_on:
       - backend
@@ -360,9 +491,21 @@ services:
     image: grafana/grafana:12.3.0
     restart: unless-stopped
 
+    deploy:
+      resources:
+        limits:
+          memory: 160M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD}
+      GOMEMLIMIT: '140MiB'
 
     volumes:
       - grafana_data:/var/lib/grafana
@@ -382,8 +525,22 @@ services:
     image: jaegertracing/all-in-one:1.76.0
     restart: unless-stopped
 
+    deploy:
+      resources:
+        limits:
+          memory: 320M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
     environment:
       COLLECTOR_OTLP_ENABLED: 'true'
+      SPAN_STORAGE_TYPE: memory
+      MEMORY_MAX_TRACES: '10000'
+      GOMEMLIMIT: '280MiB'
 
     networks:
       - movie-network
@@ -412,6 +569,9 @@ volumes:
     driver: local
 
   rabbitmq_data:
+    driver: local
+
+  promtail_positions:
     driver: local
 
   prometheus_data:
