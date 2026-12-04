@@ -43,7 +43,7 @@ services:
       target: production
 
     env_file:
-      - ../backend/.env
+      - ../backend/.env.development
 
     # restart: always
 

@@ -35,7 +35,7 @@ export class User extends BaseAuditEntity {
   @Column({ name: 'is_verified', default: false })
   isVerified: boolean;
 
-  @Column()
+  @Column({ name: 'password', nullable: true })
   password: string;
 
   @Column({ name: 'full_name', nullable: false })
