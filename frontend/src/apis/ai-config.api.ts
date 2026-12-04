@@ -76,6 +76,8 @@ export const aiConfigApi = {
   ): Promise<ApiResponse<AIConfigUpdateResult>> => {
     let res;
     if (!AI_PREFIX) {
+      console.log(AI_PREFIX, 'is not set. Using aiAxiosClient to call AI service directly.');
+
       res = await aiAxiosClient.post(`/recommendations/admin/ai-config`, {
         changes,
       });
