@@ -3,7 +3,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { chatApi } from '@/apis/chat.api';
+import { useAuthStore } from '@/stores/auth.store';
 import { useChatStore } from '@/stores/chat.store';
+import { useRequireLoginStore } from '@/stores/require-login.store';
 import { ChatWidget } from './chat-widget';
 
 vi.mock('@/apis/chat.api', () => ({
@@ -28,6 +30,8 @@ function renderWithQuery(ui: React.ReactElement) {
 describe('ChatWidget', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useAuthStore.setState({ isAuthenticated: true });
+    useRequireLoginStore.getState().closeDialog();
     useChatStore.getState().closeChat();
     useChatStore.getState().clearMessages();
 
@@ -48,6 +52,16 @@ describe('ChatWidget', () => {
         );
       }
     });
+  });
+
+  it('hiển thị modal yêu cầu đăng nhập khi chưa đăng nhập mà nhấn mở chatbot', () => {
+    useAuthStore.setState({ isAuthenticated: false });
+    renderWithQuery(<ChatWidget />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mở trợ lý phim AI' }));
+
+    expect(useRequireLoginStore.getState().isOpen).toBe(true);
+    expect(useChatStore.getState().isOpen).toBe(false);
   });
 
   it('hiển thị nút tròn góc dưới phải và mở khung chat khi nhấn vào', () => {
