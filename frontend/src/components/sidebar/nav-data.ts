@@ -170,11 +170,11 @@ export const NAV_SECTIONS = {
         url: '/profile',
         icon: ContactRound,
       },
-      {
-        title: 'Thông báo',
-        url: '/notification',
-        icon: Bell,
-      },
+      // {
+      //   title: 'Thông báo',
+      //   url: '/notification',
+      //   icon: Bell,
+      // },
     ],
   },
 } satisfies Record<string, NavSectionData>;
@@ -201,7 +201,7 @@ export const BOTTOM_NAV: Record<'user' | 'admin', BottomNavItemData[]> = {
   user: [
     { href: '/', label: 'Trang chủ', icon: Home, exact: true },
     { href: '/movies', label: 'Phim', icon: Film },
-    { href: '/notification', label: 'Thông báo', icon: Bell, requiresAuth: true },
+    // { href: '/notification', label: 'Thông báo', icon: Bell, requiresAuth: true },
     { href: '/profile', label: 'Tài khoản', icon: UserIcon, requiresAuth: true },
     { href: '/auth/login', label: 'Đăng nhập', icon: LogIn, guestOnly: true },
   ],

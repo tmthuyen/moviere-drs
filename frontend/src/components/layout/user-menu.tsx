@@ -108,12 +108,12 @@ export function UserMenuContent({
             Hồ sơ
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem className="cursor-pointer" asChild>
+        {/* <DropdownMenuItem className="cursor-pointer" asChild>
           <Link href="/notification">
             <Bell className="mr-2 h-4 w-4" />
             Thông báo
           </Link>
-        </DropdownMenuItem>
+        </DropdownMenuItem> */}
         {isAdmin && (
           <DropdownMenuItem className="cursor-pointer" asChild>
             <Link href="/dashboard">
@@ -124,11 +124,7 @@ export function UserMenuContent({
         )}
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
-      <DropdownMenuItem
-        onClick={handleLogout}
-        variant="destructive"
-        className="cursor-pointer"
-      >
+      <DropdownMenuItem onClick={handleLogout} variant="destructive" className="cursor-pointer">
         <LogOut className="text-destructive mr-2 h-4 w-4" />
         Đăng xuất
       </DropdownMenuItem>
@@ -160,7 +156,7 @@ export function UserMenu() {
         <button
           type="button"
           aria-label="Menu tài khoản"
-          className="cursor-pointer rounded-full outline-none ring-ring transition-shadow focus-visible:ring-2"
+          className="ring-ring cursor-pointer rounded-full transition-shadow outline-none focus-visible:ring-2"
         >
           <Avatar className="h-8 w-8 rounded-lg">
             <AvatarImage src={user.avatarUrl} alt={user.fullName} />
