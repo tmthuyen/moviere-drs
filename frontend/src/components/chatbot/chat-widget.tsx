@@ -25,6 +25,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { chatApi } from '@/apis/chat.api';
 import { useAskChat } from '@/hooks/tankstack/useChat';
+import { useRequireLogin } from '@/hooks/useRequireLogin';
 import { parseAxiosError } from '@/lib/axiosClient';
 import { MOTION_DURATION_FAST, MOTION_EASE } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -180,6 +181,7 @@ function ChatMovieItem({ movie }: { movie: MovieWithSimilarScore }) {
 
 /** Khung chat trợ lý phim AI với 2 chế độ: popup góc dưới phải và phóng to ở trung tâm màn hình. */
 export function ChatWidget() {
+  const requireLogin = useRequireLogin();
   const isOpen = useChatStore((state) => state.isOpen);
   const isExpanded = useChatStore((state) => state.isExpanded);
   const messages = useChatStore((state) => state.messages);
@@ -228,6 +230,7 @@ export function ChatWidget() {
   const sendQuestion = async (rawQuestion: string) => {
     const question = rawQuestion.trim();
     if (!question || isGenerating) return;
+    if (!requireLogin()) return;
 
     setInputValue('');
     setLastFailedQuestion(null);
@@ -375,7 +378,9 @@ export function ChatWidget() {
     <Card
       className={cn(
         'border-border bg-card text-card-foreground flex flex-col gap-0 overflow-hidden rounded-lg border py-0 shadow-xl',
-        expanded ? 'h-full w-full shadow-2xl' : 'h-[32rem] max-h-[calc(100vh-7rem)]',
+        expanded
+          ? 'h-full w-full shadow-2xl'
+          : 'h-[32rem] max-h-[calc(100dvh-11rem)] md:max-h-[calc(100vh-7rem)]',
       )}
     >
       <CardHeader className="bg-primary text-primary-foreground flex shrink-0 flex-row items-center justify-between border-b px-4 py-3">
@@ -613,7 +618,7 @@ export function ChatWidget() {
                 duration: MOTION_DURATION_FAST,
                 ease: MOTION_EASE,
               }}
-              className="flex h-[85vh] max-h-[850px] w-full max-w-4xl flex-col"
+              className="flex h-[85dvh] max-h-[850px] w-full max-w-4xl flex-col"
             >
               {renderCard(true)}
             </motion.div>
@@ -621,8 +626,8 @@ export function ChatWidget() {
         )}
       </AnimatePresence>
 
-      {/* Chế độ popup thu gọn ở góc dưới bên phải */}
-      <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end sm:right-6 sm:bottom-6">
+      {/* Chế độ popup thu gọn ở góc dưới bên phải (nâng lên trên MobileBottomNav ở màn hình < md) */}
+      <div className="fixed right-4 bottom-20 z-40 flex flex-col items-end md:right-6 md:bottom-6">
         <AnimatePresence>
           {isOpen && !isExpanded && (
             <motion.div
@@ -644,7 +649,10 @@ export function ChatWidget() {
         <Button
           type="button"
           size="icon"
-          onClick={toggleChat}
+          onClick={() => {
+            if (!isOpen && !requireLogin()) return;
+            toggleChat();
+          }}
           aria-label={isOpen ? 'Đóng trợ lý phim AI' : 'Mở trợ lý phim AI'}
           aria-expanded={isOpen}
           className="size-14 rounded-full shadow-lg"
